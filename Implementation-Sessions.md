@@ -7,21 +7,36 @@
 ## Execution Order
 
 ```
-Session 0 (Wiki)           <- Complete
+Session 0 (Wiki)           ✓ Complete
     |
     v
-Session 1 (Schema)         <- Sonnet, carkedit-api
+Session 1 (Schema)         ✓ Complete — carkedit-api
     |
     v
-Session 2 (Die Phase API)  <- Sonnet, carkedit-api
+Session 2 (Die Phase API)  ✓ Complete — carkedit-api
     |
     v
 Session 3 (Living/Bye API) <-- PARALLEL --> Session 4 (Client Die Phase)
+    ✓ Complete                               ✓ Complete
     |                                           |
     +----------> Session 5 (Client Living/Bye) <+
+                      ✓ Complete
                       |
                       v
-                Session 6 (Content + Polish)  <- Opus
+                Session 6 (Content + Polish)  <- Opus (pending)
+
+--- Online Multiplayer Track ---
+
+Session 7 (Online Lobby)       ✓ Complete — carkedit-online
+    |
+    v
+Session 8 (Online Die Phase)   ✓ Complete — carkedit-online + carkedit-api
+    |
+    v
+Session 9 (Online LIVE/BYE)    ✓ Complete — carkedit-online (PR #10)
+    |
+    v
+Session 10 (Online Eulogy)     <- Pending
 ```
 
 ---
@@ -76,3 +91,42 @@ Session 3 (Living/Bye API) <-- PARALLEL --> Session 4 (Client Die Phase)
 - **Scope:** 50 Die cards, 100 Living cards, 100 Bye cards, CSS polish, edge cases, final wiki update
 - **Files:** `src/data/cards.ts`, `css/style.css`, wiki pages
 - **Verify:** Full game playtest with real card content
+
+---
+
+## Online Multiplayer Track
+
+These sessions add real-time online multiplayer to the existing shared-device game.
+
+### Session 7: Online Lobby + Room Management
+- **Model:** Sonnet/Opus
+- **Repo:** carkedit-online + carkedit-api
+- **Status:** Complete
+- **Scope:** Colyseus room create/join, lobby UI with room codes, ready toggles, player sync
+- **PRs:** carkedit-online #1–#8 (lobby polish), carkedit-api #1–#7
+
+### Session 8: Online Die Phase (Phase 1)
+- **Model:** Sonnet/Opus
+- **Repo:** carkedit-online + carkedit-api
+- **Status:** Complete
+- **Scope:** Online die card reveal/end-turn flow, autoStartOnReady setting, ESM migration
+- **PRs:** carkedit-api #8 (online phase1), #9 (ESM migration)
+- **Files:** `js/network/client.js` (state sync), `js/screens/phase1.js` (online branch)
+
+### Session 9: Online LIVE/BYE Phase (Phase 2 & 3)
+- **Model:** Opus
+- **Repo:** carkedit-online
+- **Status:** Complete
+- **PR:** [carkedit-online #10](https://github.com/bh679/carkedit-online/pull/10)
+- **Scope:** Simultaneous card submission, convince/reveal flow, Living Dead selection, Bye phase transition
+- **Key design:** Players submit cards simultaneously (not turn-based). Living Dead sees round prompt in `hand--living-dead-container` without Start Round button. Server already supported this — no API changes needed.
+- **Files changed:**
+  - `js/state.js` — 11 new online phase tracking fields
+  - `js/network/client.js` — `syncLivingPhaseState()`, `serverCardToLocal()`, phase/convince/submitted-card listeners
+  - `js/screens/phase2-3.js` — `renderOnline()` with submit/convince/select sub-renderers
+  - `js/managers/game-manager.js` — online action guards, server message routing
+  - `css/screens/phase.css` — `.online-progress` submission counter style
+
+### Session 10: Online Eulogy (Phase 4)
+- **Status:** Pending
+- **Scope:** Wildcard reveal, eulogist selection, eulogy delivery, final scoring
